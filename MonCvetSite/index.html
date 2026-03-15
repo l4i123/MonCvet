@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MonCvet</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+    /* Мрежовидна галерия */
+    #gallery {
+        margin-top: 40px;
+        padding: 20px;
+        column-count: 4; /* Брой колони */
+        column-gap: 20px;
+    }
+
+    #gallery img {
+        width: 100%;
+        margin-bottom: 20px;
+        border-radius: 12px;
+        display: block;
+        break-inside: avoid;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        transition: transform 0.2s;
+    }
+
+    #gallery img:hover {
+        transform: scale(1.03);
+    }
+
+    /* За телефони */
+    @media (max-width: 900px) {
+        #gallery {
+            column-count: 2;
+        }
+    }
+
+    /* За много малки екрани */
+    @media (max-width: 600px) {
+        #gallery {
+            column-count: 1;
+        }
+    }
+</style>
+
+</head>
+
+<body>
+    <header>
+        <h2 class="logo">MonCvet</h2>
+
+        <nav class="navigation">
+            <a href="index.html">Начало</a>
+            <a href="events.html">Събития</a>
+            <a href="contacts.html">Контакти</a>
+            <a href="login.html"><button class="btn_login_popup">Login</button></a>
+        </nav>
+    </header>
+
+    <!-- Галерия -->
+    <div id="gallery"></div>
+
+    <!-- FIREBASE + ЗАРЕЖДАНЕ НА СНИМКИ -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+        import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAfbmDklT8AxBMzrUcDVllgh6Y5OLdhLe8",
+            authDomain: "moncvet-462e5.firebaseapp.com",
+            projectId: "moncvet-462e5",
+            storageBucket: "moncvet-462e5.firebasestorage.app",
+            messagingSenderId: "1097556756142",
+            appId: "1:1097556756142:web:9ce764987b82ae3e808f3f",
+            measurementId: "G-QVFLV7RTL8"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        async function loadImages() {
+            const gallery = document.getElementById("gallery");
+            gallery.innerHTML = "";
+
+            const querySnapshot = await getDocs(collection(db, "images"));
+
+            querySnapshot.forEach((docSnap) => {
+                const data = docSnap.data();
+                const url = data.url;
+
+                if (!url) return;
+
+                const img = document.createElement("img");
+                img.src = url;
+
+                gallery.appendChild(img);
+            });
+        }
+
+        loadImages();
+    </script>
+</body>
+</html>
